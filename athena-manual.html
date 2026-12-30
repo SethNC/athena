@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<!--
+  PackPrecision: Athena Manual
+  Copyright (C) 2026 Seth Nagy, N.C. Cooperative Extension. snagy@ncsu.edu
+
+  This program is free software: you can redistribute it and/or modify it under the terms of
+  the GNU General Public License as published by the Free Software Foundation, either version 3
+  of the License, or (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+  without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+  See the GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License along with this program
+  (LICENSE.txt). If not, see <https://www.gnu.org/licenses/>.
+
+  Not covered by this license: the NC State name and logo, third-party libraries loaded from
+  CDNs (each keeps its own license), and third-party data.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PackPrecision: Athena Manual</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf7f2'/%3E%3Crect x='1.5' y='1.5' width='61' height='61' rx='12.5' fill='none' stroke='%236b7080' stroke-width='3'/%3E%3Ctext x='32' y='45' font-size='36' font-weight='700' text-anchor='middle' font-family='Arial,sans-serif' fill='%23b45a30'%3EA%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --accent:#c76a40; --accent-dark:#b45a30; --slate:#6b7080; --bg:#faf7f2; --panel-bg:#ffffff;
+    --border:#ddd5c4; --text:#2a2620; --muted:#6d6759; --danger:#c62f3e; --row-alt:#f2ede3;
+    --ok-bg:#eef6ee; --ok-border:#7fae7f; --warn-bg:#fdf1e8; --warn-border:var(--accent);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);
+    display:flex;min-height:100vh;
+  }
+  a{color:var(--accent-dark);}
+  a:hover{color:var(--accent);}
+  code{background:var(--row-alt);border:1px solid var(--border);border-radius:3px;padding:1px 5px;font-size:0.92em;font-family:ui-monospace,Menlo,Consolas,monospace;}
+  h1,h2,h3,h4{font-weight:700;color:var(--text);}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:0 0 14px;}
+  th,td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;}
+  th{background:var(--row-alt);}
+  tr:nth-child(even) td{background:#fdfbf8;}
+
+  /* ---------- Sidebar ---------- */
+  #sidebar{
+    width:270px;flex:0 0 270px;background:var(--panel-bg);border-right:1px solid var(--border);
+    position:sticky;top:0;height:100vh;overflow-y:auto;padding:18px 14px 40px;
+  }
+  #sidebar .brand-name{font-size:17px;font-weight:700;}
+  #sidebar .brand-sub{font-size:11px;color:var(--muted);margin:2px 0 14px;}
+  #sidebar .backlink{display:inline-block;font-size:11px;margin:0 4px 14px 0;color:var(--slate);text-decoration:none;border:1px solid var(--border);border-radius:5px;padding:4px 8px;}
+  #sidebar .backlink:hover{background:var(--row-alt);}
+  #searchBox{
+    width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:6px;font-size:12.5px;margin-bottom:4px;font-family:inherit;
+  }
+  #searchStatus{font-size:11px;color:var(--muted);margin:0 0 12px;min-height:14px;}
+  #sidebar nav{font-size:13px;}
+  #sidebar nav .group-title{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;
+    margin:16px 0 6px;
+  }
+  #sidebar nav .group-title:first-child{margin-top:0;}
+  #sidebar nav a{
+    display:block;padding:4px 8px;border-radius:5px;color:var(--text);text-decoration:none;line-height:1.35;margin-bottom:1px;
+  }
+  #sidebar nav a:hover{background:var(--row-alt);}
+  #sidebar nav a.active{background:var(--accent);color:#fff;}
+
+  /* ---------- Main content ---------- */
+  #main{flex:1 1 auto;min-width:0;padding:34px 40px 90px;max-width:900px;}
+  .page-title{font-size:26px;margin:0 0 6px;}
+  .page-sub{font-size:14px;color:var(--muted);margin:0 0 28px;line-height:1.5;}
+
+  section.doc-section{margin-bottom:46px;scroll-margin-top:16px;padding-top:4px;}
+  section.doc-section h2{font-size:20px;border-bottom:2px solid var(--border);padding-bottom:8px;margin:0 0 14px;}
+  section.doc-section h3{font-size:15.5px;margin:22px 0 8px;color:var(--accent-dark);scroll-margin-top:16px;}
+  section.doc-section p{line-height:1.6;font-size:14px;margin:0 0 12px;}
+  section.doc-section ul,section.doc-section ol{line-height:1.6;font-size:14px;padding-left:22px;margin:0 0 14px;}
+  section.doc-section li{margin-bottom:5px;}
+  section.doc-section :target{background:var(--warn-bg);}
+
+  .callout{border-radius:7px;padding:12px 14px;margin:0 0 16px;font-size:13.5px;line-height:1.55;}
+  .callout.tip{background:var(--ok-bg);border:1px solid var(--ok-border);}
+  .callout.warn{background:var(--warn-bg);border:1px solid var(--warn-border);}
+  .callout strong.label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;color:var(--muted);}
+
+  footer{border-top:1px solid var(--border);margin-top:50px;padding-top:16px;font-size:11.5px;color:var(--muted);line-height:1.6;}
+
+  @media (max-width:880px){
+    body{display:block;}
+    #sidebar{position:static;width:auto;height:auto;border-right:none;border-bottom:1px solid var(--border);}
+    #main{max-width:none;padding:24px 16px 70px;}
+  }
+  @media print{
+    #sidebar{display:none;}
+    body{display:block;}
+    #main{max-width:none;padding:0;}
+    a{color:var(--text);text-decoration:none;}
+  }
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand-name">Athena</div>
+  <p class="brand-sub">User Manual &middot; PackPrecision suite</p>
+  <a class="backlink" href="athena.html">&larr; Athena</a><a class="backlink" href="https://packprecision.nyc3.digitaloceanspaces.com/index.html">PackPortal</a>
+
+  <input type="text" id="searchBox" placeholder="Search this manual…" autocomplete="off">
+  <p id="searchStatus"></p>
+
+  <nav id="tocNav">
+    <div class="group-title">Start</div>
+    <a href="#getting-started" data-nav>Getting Started</a>
+    <a href="#simple-view" data-nav>Simple View &amp; All Tools</a>
+    <a href="#webodm" data-nav>WebODM Orthomosaic</a>
+    <a href="#customer-info" data-nav>Customer Info &amp; Location</a>
+    <a href="#import" data-nav>Import</a>
+
+    <div class="group-title">Drawing</div>
+    <a href="#drawing" data-nav>Drawing &amp; Editing Shapes</a>
+    <a href="#guides" data-nav>Guides</a>
+    <a href="#measure" data-nav>Measure</a>
+    <a href="#cursor-guide" data-nav>Cursor Guide &amp; Snapping</a>
+    <a href="#mission-summary" data-nav>Mission Summary</a>
+    <a href="#multiple-fields" data-nav>Multiple Fields</a>
+
+    <div class="group-title">Planning</div>
+    <a href="#efficient-boundary" data-nav>Efficient Boundary</a>
+    <a href="#margin-path" data-nav>Margin Path</a>
+    <a href="#home-bases-card" data-nav>Home Bases &amp; Connections</a>
+    <a href="#terrain" data-nav>Terrain</a>
+    <a href="#contours" data-nav>Contours</a>
+    <a href="#trees" data-nav>Trees</a>
+    <a href="#side-trim" data-nav>Side Trim</a>
+    <a href="#line-of-sight" data-nav>Line of Sight &amp; Radio</a>
+    <a href="#coverage-report" data-nav>Coverage Report &amp; Google Earth</a>
+    <a href="#job-time" data-nav>Job Time Estimate</a>
+
+    <div class="group-title">Output</div>
+    <a href="#export-formats" data-nav>Export Formats</a>
+    <a href="#uploading" data-nav>Uploading to the Drone App</a>
+    <a href="#xyz" data-nav>XYZ Tile URL</a>
+    <a href="#share" data-nav>Share Link &amp; QR</a>
+    <a href="#offline" data-nav>Offline Use</a>
+  </nav>
+</aside>
+
+<main id="main">
+
+  <h1 class="page-title">Athena User Manual</h1>
+  <p class="page-sub">
+    Athena is a browser-only tool for planning complete-field spray drone missions &mdash; no server, no account
+    required. You map field boundaries, no-spray zones, obstacles, trees, and guides, then export files that
+    EA Vision and XAG can load. It also estimates job time and checks terrain and line of sight. It complements
+    the Field Trial Planning Tool (Shoko), which is built for replicated research trials rather than whole-field
+    production spraying.
+  </p>
+
+  <section id="getting-started" class="doc-section">
+    <h2>Getting Started</h2>
+    <ol>
+      <li>Optional: <b>WebODM Connection</b> (top right) &rarr; <b>Connect</b> &rarr; <b>Load Orthomosaic</b> to put your own flight under the map.</li>
+      <li>Fill in <b>Customer Info</b> and use <b>Zoom to Location</b> to find the field.</li>
+      <li>Draw the field with the map toolbar, or click <b>Show all tools</b> and <b>Import</b> a share link or a GeoJSON/KML file.</li>
+      <li>Optional, with <b>Show all tools</b> on: <b>Build Efficient Boundary</b>, <b>Pick Start &amp; Build Margin Path</b>, <b>Load Terrain</b>,
+        <b>Add Trees</b>, <b>Predict Coverage</b>, and the <b>Job Time Estimate</b>.</li>
+      <li><b>Export</b> the file for your drone's app.</li>
+      <li><b>Share</b> &rarr; <b>Build Shareable QR / Link</b> to send the mission to someone else, or to reopen it later.</li>
+    </ol>
+    <div class="callout tip">
+      <strong class="label">Help in the app</strong>
+      Hover over (or tap) any <b>ⓘ</b> in the side panel for a short explanation and a link to the matching part
+      of this manual. <b>🧭 Tour</b> at the top of Athena replays the walkthrough.
+    </div>
+    <div class="callout warn">
+      <strong class="label">Save your work</strong>
+      Athena keeps the mission in the open page only. Build a share link before closing the tab or leaving for
+      PackPortal; Athena asks before leaving a page with shapes on it.
+    </div>
+  </section>
+
+  <section id="simple-view" class="doc-section">
+    <h2>Simple View &amp; All Tools</h2>
+    <p>Athena opens in <b>Simple view</b>, with just the tools for basic field planning: customer info, drawing,
+      Mission Summary, your orthomosaic, the drone downloads, the flight route, the PDF job sheet, and sharing.</p>
+    <p><b>Show all tools</b> (top) adds Import, guides, cursor guide circles and snap settings, Efficient Boundary and
+      Margin Path, Home Bases, Terrain, Contours, Trees, Side Trim, Line of Sight, Job Time, and the GeoJSON, Google
+      Earth, and XYZ exports. If this manual describes something you don't see, click <b>Show all tools</b>. The same
+      button then reads <b>Simple view</b> to go back. Your browser remembers your choice.</p>
+    <p>The cards in the side panel start closed. Click a card's title to open it. Drawing, measuring, or clicking a shape
+      on the map opens the card you need.</p>
+    <p>Switching views never deletes anything. If a plan uses the extra tools, Simple view says so at the top of the
+      panel, and those items stay on the map and in the share link.</p>
+    <p>A share link opens with all tools showing when its plan uses any of them. Otherwise it opens in Simple view,
+      unless that person already uses all tools.</p>
+  </section>
+
+  <section id="webodm" class="doc-section">
+    <h2>WebODM Orthomosaic</h2>
+    <p>Click <b>WebODM Connection</b> at the top right. Pick the server (NC State CALS, WebODM Lightning, a local
+      WebODM, or a custom URL), enter your username and password, and click <b>Connect</b>. Choose the project and
+      task (flight), then <b>Load Orthomosaic</b>. <b>Remove Orthomosaic</b> takes it off the map.</p>
+    <p>Your password is used only to sign in and stays in the open page; it is never saved or put in a share link.
+      When connected, Athena can also use the selected flight's DSM/DTM as a height source (see
+      <a href="#terrain-sources">Where the heights come from</a>).</p>
+  </section>
+
+  <section id="customer-info" class="doc-section">
+    <h2>Customer Info &amp; Location</h2>
+    <p>Customer name and notes print on the PDF and travel in the share link.</p>
+    <p>Paste a &ldquo;lat, lng&rdquo; pair copied from Google Maps (right-click a spot &rarr; click the coordinates)
+      and click <b>📍 Zoom to Location</b> to jump straight there. <b>🔍 Find Location on Google Maps</b> opens Google
+      Maps at the current map view; <b>🧭 Get Directions to Site</b> opens Google Maps directions to the middle of the field boundary.</p>
+    <p>Use the layers icon in the top-right of the map to switch base imagery: Esri World Imagery (default), Google
+      satellite, Google hybrid, Bing aerial, or OpenStreetMap.</p>
+  </section>
+
+  <section id="import" class="doc-section">
+    <h2>Import</h2>
+    <h3>Import Share Link</h3>
+    <p>Paste a Field Trial Planning Tool sharable link (brings in the trial plots, orthomosaic, and field notes) or
+      another Athena mission link, then click <b>⬇ Import Link</b>. Short (cloud) links and long links from
+      either app both work. Trial plots arrive as
+      <a href="#guides">guides</a>.</p>
+    <h3>Import Polygons / Routes</h3>
+    <p>Import shapes from a GeoJSON/KML file, or paste GeoJSON directly. Choose the shape type in <b>Import as</b>
+      first &mdash; it also decides whether polygons or lines get pulled out of the file (waypoint points are stitched
+      into a line for Flight Route/Guide Line).</p>
+  </section>
+
+  <section id="drawing" class="doc-section">
+    <h2>Drawing &amp; Editing Shapes</h2>
+    <p>Start any shape from the toolbar on the map (top-left, below zoom) &mdash; the highlighted icon shows which tool
+      is active; click it again to cancel, and its settings (if any) appear in the Active Tool panel under
+      <b>Drawing Tools</b>.</p>
+    <table>
+      <tr><th>Shape</th><th>What it means</th></tr>
+      <tr><td><b>Boundary</b></td><td>A field's operating area. Draw more for more fields; one is active at a time (see <a href="#multiple-fields">Multiple Fields</a>).</td></tr>
+      <tr><td><b>No-Spray</b></td><td>Nozzles off; the drone still flies over.</td></tr>
+      <tr><td><b>Obstacle</b></td><td>The drone avoids it completely. Pick Generic, Tree, or Powerline in the Active Tool panel first.</td></tr>
+      <tr><td><b>Flight Route</b></td><td>Ordered waypoints, not an area.</td></tr>
+      <tr><td><b>Guide</b></td><td>A reference shape that is never exported (see <a href="#guides">Guides</a>).</td></tr>
+    </table>
+    <h3>Placing points</h3>
+    <p>Click to drop each point, then finish with a right-click, double-click, the Finish button, or (for a closed
+      shape) clicking the larger first point again. A route needs 2+ points; a shape needs 3+.</p>
+    <h3>Editing a finished shape</h3>
+    <ul>
+      <li>Click (or tap) a shape to select it &mdash; its white point handles only appear once it's selected.</li>
+      <li>Drag a white dot to move that point; right-click (or long-press) a white dot to delete it; drag a small
+        mid-edge dot to add a point there. Works with a mouse, finger, or stylus.</li>
+      <li>Shapes never shift as a whole from a body-drag. Select one and tap <b>🖐 Move Polygon</b> to arm a single
+        move, then drag.</li>
+      <li><b>🔒 Lock</b> freezes a shape entirely (can't move, reshape, drag, or delete) until unlocked.</li>
+      <li>When shapes overlap, a plain click always grabs the topmost one &mdash; hold <b>Alt</b> or <b>Shift</b> and
+        click the same spot repeatedly to step down through every shape stacked there, or check its box in the
+        Mission Summary table to select any shape regardless of stacking.</li>
+    </ul>
+  </section>
+
+  <section id="guides" class="doc-section">
+    <h2>Guides</h2>
+    <p>Guides are non-mission reference shapes (points, lines, or polygons) for sketching things like power-line pole
+      locations before drawing the real corridor, or trial plots imported from the Field Trial Planning Tool.
+      They're never included in any export.</p>
+    <p>Pick the Guide toolbar icon, then choose the shape in <b>Guide Type</b>: a power-line pole (Point), a line
+      between poles (Line), or a rough field/hazard outline (Polygon). Pick a color for new guides from the swatches.
+      Use <b>Change Type</b> in the Mission Summary to turn a guide into a real Boundary/No-Spray/Obstacle (or back
+      again) whenever you're ready.</p>
+  </section>
+
+  <section id="measure" class="doc-section">
+    <h2>Measure</h2>
+    <p>Use the 📏 Measure icon on the map toolbar (top-left) &mdash; click points for distance, click near the first
+      point (3+ points) to close the loop and see area. Results show in the Measure box under Drawing Tools, with
+      <b>📋 Copy</b> and <b>🧹 Clear</b>. Measurements are never saved and never exported.</p>
+  </section>
+
+  <section id="cursor-guide" class="doc-section">
+    <h2>Cursor Guide &amp; Snapping</h2>
+    <p>A general on-map measuring aid, usable while drawing any shape &mdash; boundary, no-spray, obstacle, guide, or
+      route &mdash; not just guides. Two rings follow the cursor: the inner (red) and outer (yellow) radius are set in
+      feet, with a choice of line thickness. Turn on <b>Keep guide circles on as a measuring tool</b> to see them
+      even when not drawing.</p>
+    <p><b>Snap</b> pulls new or dragged points onto nearby corners within the snap distance (in screen pixels).</p>
+  </section>
+
+  <section id="mission-summary" class="doc-section">
+    <h2>Mission Summary</h2>
+    <p>Every shape drawn so far, from every Drawing Tools toolbar icon &mdash; check one or more rows to select them;
+      move, lock, change type, and delete options for whatever's checked appear above the table. The totals show the
+      boundary acres and the net sprayable acres used by the <a href="#job-time">Job Time Estimate</a>.</p>
+    <p><b>💥 Super Clear (Everything)</b> removes every shape and field.</p>
+  </section>
+
+  <section id="multiple-fields" class="doc-section">
+    <h2>Multiple Fields</h2>
+    <p>Draw another boundary to add a field. The active field is solid orange; inactive fields are grey dashed
+      outlines &mdash; clicking any shape in one selects it and makes that field active (Shift/Alt-click cycles
+      through stacked shapes). <b>🗺️ Show All Fields</b> zooms to every field.</p>
+    <p>Only the active field &mdash; with its no-spray zones and obstacles &mdash; is edited, estimated, and exported,
+      except the XAG Zipped Shapefile, which includes every field.</p>
+  </section>
+
+  <section id="efficient-boundary" class="doc-section">
+    <h2>Efficient Boundary</h2>
+    <p>Builds an efficient mission boundary inside the active field for the drone's own automatic back-and-forth
+      route: every side runs either along the passes (parallel to the field's long side) or square across them, so
+      passes are long and turn-arounds are clean. Then a waypoint Flight Route (the <a href="#margin-path">Margin
+      Path</a>) cleans up the margin between that boundary and the true field edge.</p>
+    <p>The boundary is cut into runs of whole passes: each turn-around end is at least the minimum turn end wide
+      (3 swaths by default) and every line along the passes is at least the minimum line long (300 ft by default)
+      &mdash; smaller jogs are squared off. Leave <b>Pass direction</b> blank to fly parallel to the field's long side,
+      or enter a compass bearing.</p>
+    <p>The result is saved as a regular field boundary (&ldquo;<i>field</i> - Efficient&rdquo;, with any no-spray
+      zones/obstacles inside it): make it active in the Fields list (Mission Summary) to rename, reshape, lock,
+      export, or delete it like any other field.</p>
+  </section>
+
+  <section id="margin-path" class="doc-section">
+    <h2>Margin Path</h2>
+    <p>With the original field active, pick the <b>Inner boundary</b> (any other field &mdash; the efficient one is
+      chosen for you) and <b>Pick Start &amp; Build Margin Path</b> sprays everything between it and the field edge:</p>
+    <ul>
+      <li>The path stays the edge buffer away from the field edge (half the swath unless you set it) and runs right up
+        to the inner boundary.</li>
+      <li>Passes run back and forth parallel to the inner boundary's passes, one swath apart, and stop at no-spray
+        zones and obstacles.</li>
+      <li>Turns and hops go around obstacles and the inner boundary (so it isn't sprayed twice) where there's room.</li>
+    </ul>
+    <p>The path becomes the Flight Route: select it to see its numbered waypoints, drag/add/delete points to edit,
+      and export it from Export &rarr; Flight Route KML (waypoints are numbered 1, 2, 3… in flying order at export).</p>
+  </section>
+
+  <section id="home-bases-card" class="doc-section">
+    <h2>Home Bases &amp; Connections</h2>
+    <p>The <b>Home Bases</b> card sits just above Terrain. Line of Sight, Job Time, the Coverage Report, and the
+      Google Earth plan all use the bases set here.</p>
+    <h3 id="home-bases">Home Bases</h3>
+    <p>Where the pilot stands and the truck/trailer stages for battery swaps and reloads. Click <b>📍 Add Home Base on
+      Map</b>, then click the map. Each base shows as a white pin with a dark <b>H</b>; drag the pin to move it, and
+      give it a name in the list (e.g. &ldquo;gravel pad&rdquo;). <b>Observer ft</b> and <b>Radio ft</b> set the
+      observer's eye height and the controller/radio antenna height at that base &mdash; for a viewing platform, a
+      truck bed, or a mast at a permanent site. Leave them blank to use the shared heights in
+      <a href="#line-of-sight">Line of Sight &amp; Radio</a> (shown in gray in the empty box). The drone ferries here and back on every sortie, so
+      its distance from the field matters &mdash; set it even if it's just off the field edge. Add more than one if the
+      job needs the crew to move partway through; with terrain loaded, each base's reach is predicted and the field is
+      split between them. For a farm or research station, use several candidate bases and the
+      <a href="#coverage-report">Coverage Report</a> to pick permanent landing and refill sites.</p>
+    <h3 id="connections">Power &amp; Water Connections</h3>
+    <p>Draw the path a power line or water line would take to a base: click <b>⚡ Add Power Connection</b> or
+      <b>💧 Add Water Connection</b>, click where it comes from now (pole, meter, panel, well, hydrant, or tank), click
+      each bend, then click the base's H pin to finish. <b>Backspace</b> removes the last point and <b>Esc</b> cancels.
+      Power is a dashed amber line and water a solid blue line; drag the white dots to move a bend, and the end
+      follows the base when you move it.</p>
+    <p>The list shows each path's length, and with terrain loaded, how much each water line climbs from its source
+      (and its highest point along the way) &mdash; a quick check on whether it needs a pump. Athena shows lengths only,
+      not costs: price trenching, wire, pipe, and hookups with your local contractors. Deleting a base deletes its
+      connections. Connections travel in share links and appear in the Coverage Report and Google Earth plan.</p>
+  </section>
+
+  <section id="terrain" class="doc-section">
+    <h2>Terrain</h2>
+    <p>Loads ground and surface heights (trees, buildings) for the field and its surroundings, then predicts where
+      the pilot can see the drone and where the radio link holds from each Home Base &mdash; plus contour lines for
+      planning along a slope.</p>
+    <p>Draw a <a href="#terrain-area">Terrain Area</a> around the farm, or a field boundary (and any home bases),
+      then click <b>⛰ Load Terrain</b>. Without an area, terrain is loaded for the active field and its bases plus
+      about 330 ft around them. Athena keeps the finished height grid on this device (the 8 most recent grids), so the
+      same area loads instantly next time. <b>Shade the map by where the heights came from</b> colors each spot by its
+      source.</p>
+    <h3 id="terrain-area">Terrain Area</h3>
+    <p>Click <b>▭ Draw Terrain Area</b>, then click two opposite corners on the map. Terrain then loads for exactly
+      that box (up to about 5 &times; 5 mi; bigger boxes use coarser cells) instead of one field, so it stays loaded
+      while you switch fields or draw new ones &mdash; draw the box first and use the contours and trees to draw field
+      boundaries. Drag a corner to resize it; <b>Clear Area</b> goes back to loading terrain per field. If a Home Base
+      falls outside the box, Athena says so and offers <b>Enlarge to include bases</b>. The box travels in share links.</p>
+    <p><b>Saved terrain on this device</b> lists the grids kept on this phone or computer; pick one to load it and set
+      the Terrain Area to match, with no download.</p>
+    <p>To use your own heights, <b>Import DSM/DEM (GeoTIFF)</b>, and say whether the file is a surface (DSM &mdash;
+      includes trees) or ground (DTM &mdash; bare earth) and whether its heights are in meters or US survey feet.</p>
+    <h3 id="terrain-sources">Where the heights come from</h3>
+    <p>For each spot Athena uses the best source it has, in this order:</p>
+    <ol>
+      <li><b>A file you import</b> (e.g. a purchased ShadeMap DSM, an NC Spatial Data Download, QGIS output).</li>
+      <li><b>Your WebODM DSM/DTM</b>, if you're connected and the selected flight made one (newest, but only the flown area).</li>
+      <li><b>Public lidar</b> (USGS 3DEP / NOAA Digital Coast, 2014&ndash;2020 depending on county) &mdash; the main
+        source of tree and building heights.</li>
+      <li><b>Bare-ground elevation</b> (NC OneMap 3 ft DEM in NC, USGS 3DEP elsewhere) &mdash; no trees, so predictions
+        there are optimistic.</li>
+    </ol>
+    <p><b>Using your flight's own heights:</b> connect to WebODM, <b>Load Orthomosaic</b> for a flight marked
+      &ldquo;DSM&rdquo;, then click <b>Load Terrain</b>. Some servers can only send the whole file, which can be large. Over
+      60 MB, Athena shows the size and asks first. You can also click <b>Cancel download</b> partway through. Either way,
+      the rest of the terrain still loads from lidar, and a note says the flight's heights were left out.</p>
+    <p>Lidar can be several years old: trees cut or grown since then won't match. Drawn Tree/Powerline obstacles add
+      their height on top.</p>
+  </section>
+
+  <section id="contours" class="doc-section">
+    <h2>Contours</h2>
+    <p><b>Show contour lines</b> draws ground contours (not treetops) at the chosen interval. Every 5th line is bolder
+      and labeled. Click a contour line to turn it into a Guide Line or Flight Route &mdash; handy for flying along a
+      hillside instead of up and down it. <b>Contours GeoJSON</b> and <b>Contours KML</b> download the lines.</p>
+  </section>
+
+  <section id="trees" class="doc-section">
+    <h2>Trees</h2>
+    <p>Green hash-marked areas are where the loaded surface stands above the ground by at least the height chosen
+      &mdash; the canopy the radio prediction charges foliage loss for. Buildings show up too, and old lidar won't
+      match trees cut or grown since.</p>
+    <ul>
+      <li><b>Merge gaps under</b> joins clumps closer than that into one shape (and fills clearings that narrow).</li>
+      <li><b>Smooth edges</b> lets the outline stray up to that far from the canopy to cut its corner count.</li>
+      <li><b>🌳 Add Trees</b> turns every area inside the chosen field boundaries (active field or all fields) into
+        Tree obstacles or Guides, trimmed to each boundary. Or click a single area on the map to turn just that one
+        into a Tree obstacle or a Guide.</li>
+    </ul>
+  </section>
+
+  <section id="side-trim" class="doc-section">
+    <h2>Side Trim</h2>
+    <p><b>✂️ Build Side-Trim Route</b> flies the smoothed canopy edge the <b>Fly inside canopy edge</b> distance in from
+      the edge, over the trees, along the stretch of tree line at the active field (the field boundary plus the trim
+      reach around it &mdash; so a boundary drawn along the field edge picks up the trees just outside it). Extra
+      passes step the pass spacing deeper into the canopy each time. Every piece is stitched, nearest end next, into
+      the Flight Route; the hops between pieces are straight lines, so check them. Hedgerows narrower than twice the
+      inset have no line inside them.</p>
+    <p><b>🌲 Trim Field to Tree Line</b> saves a new field (&ldquo;<i>field</i> - To Trees&rdquo;) that is the active
+      field cut back to the canopy edge, for spraying the open side up to the trees.</p>
+  </section>
+
+  <section id="line-of-sight" class="doc-section">
+    <h2>Line of Sight &amp; Radio</h2>
+    <p>Predicts, for each Home Base, where the pilot can see the drone and how well the radio link holds over the
+      field. It needs loaded terrain, a field boundary, and at least one Home Base (set in the
+      <a href="#home-bases">Home Bases</a> card). Enter the observer's eye height and the radio antenna height (used
+      at every base that doesn't set its own), the drone's height above the crop/canopy, and the farthest distance
+      you can see it. Pick your radio: <b>EAVision J150</b>, which
+      was measured from real flights, or <b>Custom</b> for any other drone, with your own frequency and clear-air video range, then click <b>👁 Predict Coverage</b>; it also updates by itself
+      a moment after settings or shapes change.</p>
+    <p><b>Predict over</b>: <b>Active field</b> (the default) colors only the field. It never changes the job time; the Job Time Estimate only notes any acres it shows as out of reach.
+      <b>Whole terrain area</b> colors the entire loaded terrain (the Terrain Area, when one is drawn) &mdash; use it to
+      see which bases cover a whole farm. It runs only when you click Predict Coverage, since a big area takes a few
+      seconds, and it ignores the field boundary and no-spray zones but keeps every field's obstacle heights. Switching
+      back to Active field doesn't change Job Time.</p>
+    <p>Check <b>Count &ldquo;full link, can't see it&rdquo; as treatable</b> when the job uses visual observers or a
+      BVLOS waiver. <b>Show coverage for</b> picks one Home Base or all of them; <b>Opacity</b> sets how strongly the
+      map is shaded.</p>
+    <table>
+      <tr><th>Map color</th><th>Meaning</th></tr>
+      <tr><td>Green</td><td>Can see it + full link</td></tr>
+      <tr><td>Lime</td><td>Can see it, video may drop</td></tr>
+      <tr><td>Blue</td><td>Full link, can't see it</td></tr>
+      <tr><td>Purple</td><td>Can't see it, video may drop</td></tr>
+      <tr><td>Orange</td><td>Telemetry only (video lost)</td></tr>
+      <tr><td>Red</td><td>Link loss likely</td></tr>
+    </table>
+    <h3 id="link-check">Link Check</h3>
+    <p>Click <b>📡 Check Link at a Spot</b>, then click anywhere on the map. Athena draws a line from each Home Base to
+      the drone at that spot, colored like the coverage map, and lists for each base: the distance, whether the pilot
+      can see it (and if not, whether the ground or trees block the view, or it's past the max viewing distance), the
+      radio margin in dB (&ldquo;to spare&rdquo; means inside the radio's clear-air video range), and what costs the
+      link the most &mdash; hills, feet of tree canopy, or ground bounce. The best base is listed first. Click other
+      spots to compare; <b>Esc</b> stops.</p>
+    <h3 id="los-how">How the prediction works</h3>
+    <p>For every spot in the field, Athena traces a straight line from each Home Base to the drone (flying at the
+      height above the crop/canopy set above), over the loaded surface heights with earth curvature included.</p>
+    <ul>
+      <li><b>Can see it</b> = nothing on the surface blocks the line from the pilot's eyes, and it's within the max
+        viewing distance.</li>
+      <li><b>Radio</b> = a predicted signal loss along that line: the normal loss over distance, plus what hills, banks
+        and buildings cost as the signal bends over them, plus a loss for every foot of tree canopy the signal passes
+        <i>through</i> (radio goes through leaves, losing a little per foot, rather than being stopped by them), plus
+        &mdash; over smooth, flat ground &mdash; the signal bouncing off the ground and partly cancelling itself, which
+        shortens range a lot when the controller and drone are both low. That loss is compared with your radio's
+        budget, set by its clear-air video range.</li>
+      <li><b>Full link</b> = video and telemetry should both hold. <b>Video may drop</b> = expect the live video to cut
+        out at times; the drone still takes commands &mdash; risky where you also can't see it, since the video is what
+        you'd be flying by. <b>Telemetry only</b> = video mostly gone, and short telemetry dropouts start.
+        <b>Link loss likely</b> = expect the link to drop.</li>
+    </ul>
+    <p>The loss model was fitted to the radio's own measured signal in real EAVision J150 spray jobs &mdash; hilly,
+      wooded fields in western NC and a flat crop field on the coastal plain (within about 5&ndash;6.5 dB on average)
+      &mdash; so treat zone edges as approximate. Holding the controller higher helps most on flat ground. Load current
+      surface heights (your WebODM DSM) where trees have grown since the public lidar was flown.</p>
+  </section>
+
+  <section id="coverage-report" class="doc-section">
+    <h2>Coverage Report &amp; Google Earth</h2>
+    <p><b>📄 Coverage Report (PDF)</b> makes a two-page landscape letter report for picking permanent landing and refill
+      sites. It needs loaded terrain and at least one Home Base inside it, and runs the whole-area prediction first if
+      needed.</p>
+    <ul>
+      <li><b>Page 1:</b> Esri imagery of the whole terrain area with the best-of-all-bases coverage, every field border,
+        distance rings around each base, power and water paths, and the H pins; a north arrow; a scale bar in feet and
+        miles (with &ldquo;1 in = about N ft&rdquo; &mdash; print at 100%/Actual size for it to hold); a full legend;
+        and a small contour-only map (contours, field borders, bases) with its own scale.</li>
+      <li><b>Page 2:</b> acres in each coverage class for each base and for the best of all bases; a Home Bases
+        table with each base's location, person's eye height, controller antenna height (its own or the default), and
+        the drone's height above the crop/canopy; the connection lengths and climbs, the radio and height settings, the data sources, and a
+        <b>QR code and link</b> that reopen this plan in Athena (scan it with a phone camera; the link is clickable
+        in the PDF). Away from the internet the share server can't be reached, so the QR code and link carry the
+        whole plan instead of a short link.</li>
+    </ul>
+    <h3 id="plan-kmz">Plan for Google Earth (.kmz)</h3>
+    <p><b>🌍 Plan for Google Earth (.kmz)</b> (in Line of Sight and in Export) saves one file that opens in Google Earth
+      Pro, Google Earth on the web, and most GIS apps. Each part is its own folder you can switch on and off: Terrain
+      Area, Fields, Home Bases (H icons), Power, Water, Contours (off at first), and the coverage map laid over the
+      imagery at 60% with its legend in the description.</p>
+  </section>
+
+  <section id="job-time" class="doc-section">
+    <h2>Job Time Estimate</h2>
+    <p>Planning estimate only &mdash; uses net sprayable acres from the Mission Summary, plus what you enter. Actual
+      time varies with field conditions, wind, and aircraft settings.</p>
+    <p>The time always covers the <b>whole field</b>: the boundary minus its no-spray zones and obstacles. It is not
+      reduced for line of sight or radio coverage. If <b>Predict Coverage</b> finds acres that can't be treated from your
+      Home Bases, a note gives the acres, and they stay in the time. With several bases, each part of the field goes to
+      the nearest base.</p>
+    <p>Enter flight speed, swath width, product type (liquid or granular), the rate, and the tank or hopper capacity
+      to estimate sorties and turnaround time. <b>Move between home bases</b> is added each time the crew moves to another base.</p>
+    <h3 id="overhead">Turn/repositioning overhead</h3>
+    <p>Overhead is airborne time spent turning, repositioning, and slowing near boundaries/obstacles &mdash; time the
+      aircraft is flying but not actually applying product. A clean, large rectangular field runs closer to
+      20&ndash;40%; a small, irregular, or obstacle-heavy field can run 150&ndash;300%+ (a real EAVision J150 job on a
+      29-acre, 13-sided field measured this way came in around 300%). Calibrate from your own logged jobs when you
+      can: (total airborne minutes &divide; minutes actually spraying) &minus; 1, as a percent.</p>
+  </section>
+
+  <section id="export-formats" class="doc-section">
+    <h2>Export Formats</h2>
+    <p>With several fields drawn, every export covers only the active field, except the XAG <b>Zipped Shapefile</b>, which
+      holds every field's boundary (each zone's name starts with its field's name).</p>
+    <h3>For XAG: Zipped Shapefile</h3>
+    <p>The file to use for XAG field upload. Each boundary, no-spray zone, and obstacle carries a <code>type</code>
+      (<code>boundary</code> / <code>nospray</code> / <code>obstacle</code>), a <code>name</code>, and a
+      <code>description</code>, following XAG's &ldquo;Importing Fields&rdquo; guide. It does not import correctly
+      into EA Vision.</p>
+    <h3>For DJI: Zipped Shapefile (DJI)</h3>
+    <p>For DJI Agras import by microSD card. It exports <b>only the active field's boundary and its obstacles</b>.
+      Obstacles are cut out as holes in the boundary, not added as separate shapes. Overlapping obstacles become one
+      hole, and an obstacle that touches the field edge is cut out of the edge. <b>No-spray zones are not included</b>;
+      Athena warns you before exporting if the field has any. This file has not been confirmed on a DJI controller yet,
+      so check that the holes show up after import before you fly.</p>
+    <h3>For EA Vision: KML (EA Vision)</h3>
+    <p>For the EA Vision Smart Farm site. It holds one field boundary plus every no-spray zone and obstacle, each
+      marked with a <code>visualType</code> field (<code>BOUNDARY</code> / <code>NO_SPRAY_AREA</code> /
+      <code>OBSTACLE</code>) in KML <code>SchemaData/SimpleData</code> form, which is the form a real upload test
+      showed Smart Farm reads. Zones that cross the field edge are trimmed to the boundary, and zones entirely outside
+      it are left out. Smart Farm renames obstacles and no-spray zones itself, so only the boundary keeps its name.
+      EA Vision's limit is 100 shapes per file.</p>
+    <h3>Other: GeoJSON, Flight Route KML, Generate PDF</h3>
+    <p>The plain <b>GeoJSON</b> button is a general-purpose &ldquo;everything&rdquo; export (adds the flight route as a
+      LineString) and is <b>not</b> valid for XAG/EA Vision field upload, which requires every feature to be
+      Polygon/MultiPolygon land geometry &mdash; use the Zipped Shapefile for XAG and KML (EA Vision) for EA Vision.</p>
+    <p><b>Flight Route KML</b> exports the route separately as a numbered sequence of points, since EA Vision/XAG
+      import a route as points, not a path. XAG's own flight-path format is a larger, separate spec (UTM16N-projected
+      SHP+KML zipped together) not yet implemented here.</p>
+    <p><b>Generate PDF</b> makes a printable job sheet. <b>🌍 Plan for Google Earth (.kmz)</b> is described under
+      <a href="#plan-kmz">Coverage Report &amp; Google Earth</a>.</p>
+  </section>
+
+  <section id="uploading" class="doc-section">
+    <h2>Uploading to the Drone App</h2>
+    <ul>
+      <li><b>DJI:</b> <a href="https://youtu.be/QwFc_T2lG9Q" target="_blank" rel="noopener">Watch a video walkthrough</a> of importing the boundary file. Use the <b>Zipped Shapefile (DJI)</b> button, unzip it, and copy the files into <code>DJI/ShapeFile</code> on the microSD card.</li>
+      <li><b>XAG:</b> Go to <a href="https://nf-us.xa.com/login?goto=/" target="_blank" rel="noopener">nf-us.xa.com</a>, log in, go to the Import tab, and choose the file from the <b>Zipped Shapefile</b> button.</li>
+      <li><b>EA Vision:</b> Go to <a href="https://web.eavtechus.com/eav-mapcloud?#/plot-management" target="_blank" rel="noopener">EA Vision MapCloud &ndash; Plot Management</a>,
+        select Upload, and choose the file from the <b>KML (EA Vision)</b> button. The boundary, obstacles, and no-spray
+        zones should come in as one plot.</li>
+    </ul>
+  </section>
+
+  <section id="xyz" class="doc-section">
+    <h2>XYZ Tile URL</h2>
+    <p>Once an orthomosaic is loaded, Export shows its XYZ tile URL with a <b>📋 Copy XYZ URL</b> button. Paste it into
+      QGIS &ldquo;Add XYZ Layer&rdquo;, EA Vision, or any GIS that accepts an XYZ tile source. It's the same link the
+      Share QR embeds, and it works without a login only if the task is shared publicly in WebODM.</p>
+  </section>
+
+  <section id="share" class="doc-section">
+    <h2>Share Link &amp; QR</h2>
+    <p><b>Build Shareable QR / Link</b> makes a short link and QR code that reload this exact mission &mdash; boundary,
+      no-spray zones, obstacles, notes, and orthomosaic &mdash; for anyone you send it to. <b>📋 Copy Link</b> copies it so you can
+      paste it into a text or email. The link also appears in the
+      address bar, so you can bookmark it directly.</p>
+    <p>Building the link uploads a copy of the mission to the PackPrecision share server (the same one Ledger and Glean
+      use); if that can't be reached (e.g. no signal), or your copy of Athena has no share server set up, you get a longer link that carries the whole mission itself
+      instead.</p>
+    <div class="callout warn">
+      <strong class="label">Privacy</strong>
+      Your WebODM password and login are never included. If an orthomosaic is loaded, the link does carry its tile
+      address (WebODM server, project and task number), and the imagery only shows for others if that task is shared
+      publicly in WebODM. Anyone with the link can see the field location and notes.
+    </div>
+  </section>
+
+  <section id="offline" class="doc-section">
+    <h2>Offline Use</h2>
+    <p>Once Athena has been opened online from its web address, the page and its libraries are kept on the device, so
+      it still opens &mdash; and share links still restore &mdash; in a field with no signal. Basemap imagery, WebODM
+      orthomosaics, and new terrain downloads still need a connection; terrain already loaded for a field or Terrain Area is kept on
+      the device (up to 8 grids). The Coverage Report needs a connection for its imagery; offline it prints without
+      the photo. This manual is not stored for offline use, but the ⓘ explanations in the app are.</p>
+  </section>
+
+  <footer>
+    Athena &middot; PackPrecision suite &middot; NC State CALS. This manual describes app behavior as of the version it
+    ships with. It is not a source of legal, regulatory, or pesticide-label guidance &mdash; always follow your product
+    label and confirm airspace and safety requirements with your pilot-in-command.
+  </footer>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var sections = Array.prototype.slice.call(document.querySelectorAll("section.doc-section"));
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#tocNav a[data-nav]'));
+  var searchBox = document.getElementById("searchBox");
+  var searchStatus = document.getElementById("searchStatus");
+
+  // ---- search filter: hides non-matching sections and their nav links ----
+  function applyFilter(){
+    var q = searchBox.value.trim().toLowerCase();
+    if(!q){
+      sections.forEach(function(s){ s.hidden = false; });
+      navLinks.forEach(function(a){ a.style.display = ""; });
+      searchStatus.textContent = "";
+      return;
+    }
+    var matchCount = 0;
+    sections.forEach(function(s){
+      var match = s.textContent.toLowerCase().indexOf(q) !== -1;
+      s.hidden = !match;
+      var link = document.querySelector('#tocNav a[href="#'+s.id+'"]');
+      if(link) link.style.display = match ? "" : "none";
+      if(match) matchCount++;
+    });
+    searchStatus.textContent = matchCount ? (matchCount + " section" + (matchCount===1?"":"s") + " match") : "No matches";
+  }
+  searchBox.addEventListener("input", applyFilter);
+
+  // ---- highlight the current section in the sidebar while scrolling ----
+  var observer = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      var link = document.querySelector('#tocNav a[href="#'+entry.target.id+'"]');
+      if(!link) return;
+      if(entry.isIntersecting){
+        navLinks.forEach(function(a){ a.classList.remove("active"); });
+        link.classList.add("active");
+      }
+    });
+  }, {rootMargin:"-10% 0px -70% 0px", threshold:0});
+  sections.forEach(function(s){ observer.observe(s); });
+})();
+</script>
+</body>
+</html>
